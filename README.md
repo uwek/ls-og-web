@@ -51,6 +51,31 @@ Das Skript lädt `index.html`, alle Dateien aus `resources/` des Quell-Repos und
   Alle Änderungen stehen in `scripts/patch.py`. `mirror.py` überspringt `marketplace.html` und wendet `patch.py` nach jedem Lauf automatisch an.
 - Die App lädt beim Start nichts von außerhalb des Repos. Externe Inhalte kommen nur über Nutzeraktionen: Einbettungen in eigenen Notizen, Plugins und Marktplatz, Excalidraw-Bibliothek, Login und Sync sowie `:custom-css-url` / `:custom-js-url`.
 
+## Hosting in einem anderen Verzeichnis
+
+Die App läuft ohne Anpassung in jedem Verzeichnis. Dafür sorgen zwei Dinge, die schon im Original so sind:
+
+- **Hash-Routing:** Seiten-Adressen stehen hinter dem `#`, zum Beispiel `…/ls-og-web/#/page/xyz`. Der Server bekommt immer nur das Verzeichnis zu sehen.
+- **Relative Pfade:** Alle Dateien werden als `./js/…`, `./css/…` usw. geladen.
+
+Anpassen musst du nur die Weiterleitung in `404.html`. `segmentCount` gibt an, wie viele Pfadteile die Weiterleitung beibehält, damit sie im Verzeichnis der App bleibt:
+
+| Hosting | Beispiel | `segmentCount` |
+|---|---|---|
+| GitHub Project Pages (aktuell) | `https://uwek.github.io/ls-og-web/` | `1` |
+| eigene Domain oder User-Site im Wurzelverzeichnis | `https://notes.example.org/` | `0` (Original) |
+| zwei Ebenen tief | `https://example.org/tools/logseq/` | `2` |
+
+So stellst du um:
+
+1. Passe in `scripts/patch.py` die Funktion `patch_404` an. Für das Wurzelverzeichnis entfernst du ihren Aufruf in `apply()`, für ein anderes Verzeichnis trägst du den passenden Wert ein.
+2. Ändere `404.html` direkt oder führe `python3 -I scripts/mirror.py .` erneut aus. Der Patch prüft auf `var segmentCount = 0;`, deshalb wirkt eine Änderung in `patch.py` nur auf ein frisch gespiegeltes `404.html`.
+
+Ein falscher Wert betrifft nur Aufrufe unbekannter Pfade wie `…/ls-og-web/foo`. Die App selbst läuft weiter.
+
+- **Wert zu klein:** Die Weiterleitung landet auf einer fremden Seite der Domain, zum Beispiel `uwek.github.io/`, statt in der App.
+- **Wert zu groß:** Die Weiterleitung kann sich endlos wiederholen.
+
 ## Sicherheit
 
 - Alle Projekte unter `uwek.github.io` teilen sich einen Origin, also auch IndexedDB und localStorage. Wer die Kopie produktiv nutzt, gibt ihr besser eine eigene (Sub-)Domain.
