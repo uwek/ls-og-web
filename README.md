@@ -48,9 +48,10 @@ Das Skript lädt `index.html`, alle Dateien aus `resources/` des Quell-Repos und
 - Gegenüber dem Original gibt es zwei Änderungen. `404.html` ist wieder im Originalzustand, siehe „Hosting in einem anderen Verzeichnis“.
   - `marketplace.html` ist entfernt. Die Seite rendert die README eines beliebigen GitHub-Repos aus `?repo=` ungefiltert per `innerHTML`. Das ist eine DOM-XSS-Lücke auf dem Origin, die auch auf demo.logseq.com besteht. Die Desktop-App ruft die Seite nur über `lsp://` auf, im Web wird sie nicht gebraucht.
   - In `js/main.js` gibt es keine Fremdladungen beim Start mehr. Das Tutorial-Video im Demo-Journal (alle 18 Sprachen) ist jetzt ein einfacher YouTube-Link statt einer Einbettung. Das Beispielbild in der Syntax-Hilfe kommt aus `img/logo.png` statt von `asset.logseq.com`.
+  - KaTeX und mhchem (Formeln) sowie reveal.js (Seite → Rechtsklick auf den Titel → „Als Slides anzeigen“) lädt die App bei Bedarf aus `js/` statt von `https://asset.logseq.com/static/js/`. Dort liefert `reveal.js` 403, die Präsentationsansicht funktioniert daher auch auf demo.logseq.com nicht. In dieser Kopie funktioniert sie.
 
   Alle Änderungen stehen in `scripts/patch.py`. `mirror.py` überspringt `marketplace.html` und wendet `patch.py` nach jedem Lauf automatisch an.
-- Die App lädt beim Start nichts von außerhalb des Repos. Externe Inhalte kommen nur über Nutzeraktionen: Einbettungen in eigenen Notizen, Plugins und Marktplatz, Excalidraw-Bibliothek, Login und Sync sowie `:custom-css-url` / `:custom-js-url`.
+- Die App lädt nichts von außerhalb des Repos, weder beim Start noch für Formeln oder Präsentationen. Externe Inhalte kommen nur über Nutzeraktionen: Einbettungen in eigenen Notizen, Plugins und Marktplatz, Excalidraw-Bibliothek, Login und Sync sowie `:custom-css-url` / `:custom-js-url`.
 
 ## Hosting in einem anderen Verzeichnis
 

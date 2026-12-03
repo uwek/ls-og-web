@@ -55,6 +55,11 @@ def patch_main(s):
     s, k = re.subn(r'(\[wlc,"right",Ls,32,cu,32\],null\),WO,)"https://asset\.logseq\.com/static/img/logo\.png"',
                    r'\1"./img/logo.png"', s)
     n += k
+    # Lazy-loaded libs: the web build prefixes "/static/js/..." with https://asset.logseq.com
+    # (reveal.js there answers 403). Load the bundled copies from ./js/ instead.
+    for lib in ("katex.min.js", "mhchem.min.js", "reveal.js"):
+        s, k = re.subn(r'v_a\("/static/js/%s"\)' % re.escape(lib), '"./js/%s"' % lib, s)
+        n += k
     print("patch: main.js replacements:", n)
     return s
 
