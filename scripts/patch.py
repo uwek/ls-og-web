@@ -60,14 +60,6 @@ def patch_main(s):
     for lib in ("katex.min.js", "mhchem.min.js", "reveal.js"):
         s, k = re.subn(r'v_a\("/static/js/%s"\)' % re.escape(lib), '"./js/%s"' % lib, s)
         n += k
-    # Slide view: Logseq starts reveal.js with keyboardCondition "focused", so the advertised
-    # "press F for fullscreen" only works after clicking into the slide. Let F (keyCode 70)
-    # work whenever the slide view is open; all other keys still need the slide focused.
-    # reveal.js itself ignores keys while a textarea/contenteditable is active (block editing).
-    s, k = re.subn(r'(\[Dlc,!0,Elc,!0,fL,!1,Flc,!0,Glc,"slide",Hlc,)"focused"',
-                   r'\1function(e){var r=document.querySelector(".reveal");'
-                   r'return!!r&&(r.classList.contains("focused")||70===e.keyCode)}', s)
-    n += k
     print("patch: main.js replacements:", n)
     return s
 
