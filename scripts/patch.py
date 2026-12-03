@@ -31,9 +31,18 @@ def _patch_file(path, fn):
             f.write(new)
 
 
+# How many path segments the SPA redirect in 404.html keeps (see README, "Hosting in einem anderen Verzeichnis"):
+#   0 = domain root, e.g. https://lsog.latemus.de/ (current, same as the original)
+#   1 = GitHub Project Pages, e.g. https://uwek.github.io/ls-og-web/
+SEGMENT_COUNT = 0
+
+
 def patch_404(s):
-    # GitHub Project Pages lives under /ls-og-web/ -> SPA redirect must keep one path segment
-    return s.replace("var segmentCount = 0;", "var segmentCount = 1; // ls-og-web: Project Pages unter /ls-og-web/")
+    line = "var segmentCount = %d;" % SEGMENT_COUNT
+    if SEGMENT_COUNT:
+        line += " // ls-og-web: App liegt %d Verzeichnisebene(n) tief" % SEGMENT_COUNT
+    # works on the original file and on an already patched one
+    return re.sub(r"var segmentCount = \d+;[^\n]*", lambda m: line, s, count=1)
 
 
 def patch_main(s):
