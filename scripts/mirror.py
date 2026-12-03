@@ -6,15 +6,20 @@ BASE = "https://demo.logseq.com/"
 OUT = sys.argv[1]
 UA = {"User-Agent": "Mozilla/5.0 (mirror script)"}
 
-def get(url):
-    req = urllib.request.Request(url, headers=UA)
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return r.status, r.headers.get("content-type", ""), r.read()
-    except urllib.error.HTTPError as e:
-        return e.code, "", b""
-    except Exception as e:
-        return 0, str(e), b""
+def get(url, tries=5):
+    import time
+    for i in range(tries):
+        req = urllib.request.Request(url, headers=UA)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.status, r.headers.get("content-type", ""), r.read()
+        except urllib.error.HTTPError as e:
+            res = (e.code, "", b"")
+            if e.code not in (429, 500, 502, 503, 504): return res
+        except Exception as e:  # timeouts, resets: transient, retry
+            res = (0, str(e), b"")
+        time.sleep(1.5 * (i + 1))
+    return res
 
 def jsd_files(pkg, ver, prefix):
     s, _, b = get(f"https://data.jsdelivr.com/v1/package/npm/{pkg}@{ver}/flat")
@@ -30,7 +35,9 @@ for t in json.loads(b)["tree"]:
     p = t["path"]
     if t["type"] == "blob" and p.startswith("resources/"):
         rel = p[len("resources/"):]
-        if not rel.startswith(("android/", "ios/", "windows/", "icons/")) and rel not in ("forge.config.js", "package.json", "entitlements.plist", "electron.html"):
+        # marketplace.html: Electron-only, DOM-XSS via ?repo= (renders untrusted README via innerHTML)
+        skip = ("forge.config.js", "package.json", "entitlements.plist", "electron.html", "marketplace.html")
+        if not rel.startswith(("android/", "ios/", "windows/", "icons/")) and rel not in skip:
             seeds.add(rel)
 for n in ["katex.min.js", "mhchem.min.js", "html2canvas.min.js", "interact.min.js", "reveal.js", "shepherd.min.js",
           "marked.min.js", "highlight.min.js", "lightning-fs.min.js", "amplify.js", "main.js", "code-editor.js",
@@ -58,9 +65,29 @@ ASSET_RE = re.compile(r"""["'`(]\s*((?:\.{0,2}/)?[A-Za-z0-9_\-./@ ()%]+?\.(?:js|
 done, queue = set(), set(seeds)
 stats = {"ok": 0, "miss": []}
 
+OUT_REAL = os.path.realpath(OUT)
+
+def safe_rel(rel):
+    """Return a normalized relative path, or None if it could leave OUT.
+
+    rel is already URL-decoded and must not be decoded again."""
+    rel = rel.split("?")[0].split("#")[0]
+    if not rel:
+        return "index.html"
+    parts = rel.split("/")
+    if rel.startswith(("/", "\\")) or "\\" in rel or "\x00" in rel or any(p in ("", ".", "..") for p in parts):
+        return None
+    return rel
+
 def local_path(rel):
-    rel = urllib.parse.unquote(rel.split("?")[0].split("#")[0])
-    return os.path.join(OUT, rel if rel else "index.html")
+    """Absolute target path inside OUT, or None if the path is unsafe."""
+    rel = safe_rel(rel)
+    if rel is None:
+        return None
+    p = os.path.realpath(os.path.join(OUT_REAL, rel))
+    if os.path.commonpath([p, OUT_REAL]) != OUT_REAL or p == OUT_REAL:
+        return None
+    return p
 
 def fetch(rel):
     url = BASE + urllib.parse.quote(rel.split("?")[0], safe="/@()")
@@ -83,7 +110,7 @@ def refs(rel, body):
             u = urllib.parse.urljoin(b, ref)
             if u.startswith(BASE):
                 r = urllib.parse.unquote(u[len(BASE):].split("?")[0].split("#")[0])
-                if r and ".." not in r: out.add(r)
+                if r and safe_rel(r): out.add(r)
     return out
 
 with cf.ThreadPoolExecutor(16) as ex:
@@ -93,7 +120,10 @@ with cf.ThreadPoolExecutor(16) as ex:
         for rel, body in ex.map(fetch, batch):
             if body is None:
                 stats["miss"].append(rel); continue
-            p = local_path(rel); os.makedirs(os.path.dirname(p), exist_ok=True)
+            p = local_path(rel)
+            if p is None:
+                print("SKIP unsafe path:", repr(rel), file=sys.stderr); continue
+            os.makedirs(os.path.dirname(p), exist_ok=True)
             with open(p, "wb") as f: f.write(body)
             stats["ok"] += 1
             if rel == "" or rel.endswith(TEXT_EXT):
@@ -101,6 +131,14 @@ with cf.ThreadPoolExecutor(16) as ex:
                     if r not in done: queue.add(r)
         print("round done, fetched", stats["ok"], "pending", len(queue), flush=True)
 
-with open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "missing.txt"), "w") as f:
+import tempfile
+miss_file = os.path.join(tempfile.gettempdir(), "ls-og-web-missing.txt")
+with open(miss_file, "w") as f:
     f.write("\n".join(sorted(stats["miss"])))
+print("missing list:", miss_file)
+# GitHub Project Pages lives under /ls-og-web/ -> SPA redirect must keep one path segment
+p404 = os.path.join(OUT_REAL, "404.html")
+if os.path.exists(p404):
+    s404 = open(p404, encoding="utf-8").read().replace("var segmentCount = 0;", "var segmentCount = 1; // ls-og-web: Project Pages unter /ls-og-web/")
+    open(p404, "w", encoding="utf-8").write(s404)
 print("OK", stats["ok"], "MISS", len(stats["miss"]))
