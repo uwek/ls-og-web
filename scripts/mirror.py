@@ -136,9 +136,8 @@ miss_file = os.path.join(tempfile.gettempdir(), "ls-og-web-missing.txt")
 with open(miss_file, "w") as f:
     f.write("\n".join(sorted(stats["miss"])))
 print("missing list:", miss_file)
-# GitHub Project Pages lives under /ls-og-web/ -> SPA redirect must keep one path segment
-p404 = os.path.join(OUT_REAL, "404.html")
-if os.path.exists(p404):
-    s404 = open(p404, encoding="utf-8").read().replace("var segmentCount = 0;", "var segmentCount = 1; // ls-og-web: Project Pages unter /ls-og-web/")
-    open(p404, "w", encoding="utf-8").write(s404)
 print("OK", stats["ok"], "MISS", len(stats["miss"]))
+
+# Re-apply local changes (404 subpath, no YouTube/asset loads at startup); see scripts/patch.py
+import runpy
+runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "patch.py"))["apply"](OUT_REAL)

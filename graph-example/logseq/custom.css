@@ -1,0 +1,55 @@
+/*
+ *
+ */
+
+:root {  /* meine Roam-Farben: */
+  --my01: #162026; /* sidebar bg */
+  --my04: #648a91; /* sidebar fg */
+  --my02: #9cccf0; /* selected text bg */
+  --my03: #333;    /* selected text fg */
+  --my05: #ffffff; /* body bg */
+}
+
+:root_green { 
+  --my01: #008080; /* sidebar bg */
+  --my04: #eee;    /* sidebar fg */
+  --my02: #9cccf0; /* selected text bg */
+  --my03: #333;    /* selected text fg */
+  --my05: #fff0cb; /* body bg */
+}
+
+.block-control,
+.block-control:hover {
+  color: #000 !important;
+}
+
+footer {
+  background-image: none !important;
+}
+
+#right-sidebar-container,
+.sidebar-item, .sidebar-item-header,
+body, html {
+  background-color: var(--my05) !important;
+}
+
+#left-menu, .cp__sidebar-left-layout a {
+  color: var(--my04) !important;
+  font-weight: bold !important;
+  background-color: var(--my01) !important;
+}
+
+.left-sidebar-inner {
+    --left-sidebar-bg-color: var(--my01) !important;
+}
+
+::-moz-selection { /* Code for Firefox */
+  color: var(--my03);
+  background: var(--my02);
+}
+
+::selection {
+  color: var(--my03);
+  background: var(--my02);
+}
+

@@ -25,12 +25,13 @@ Das Skript lädt `index.html`, alle Dateien aus `resources/` des Quell-Repos und
 ## Hinweise
 
 - `js/eventemitter3.umd.min.js` fehlt auch auf dem Original (404). Die App läuft trotzdem.
-- Gegenüber dem Original gibt es zwei Änderungen:
+- Gegenüber dem Original gibt es drei Änderungen:
   - In `404.html` steht `segmentCount = 1`, damit der SPA-Redirect unter dem GitHub-Pages-Unterpfad `/ls-og-web/` funktioniert.
   - `marketplace.html` ist entfernt. Die Seite rendert die README eines beliebigen GitHub-Repos aus `?repo=` ungefiltert per `innerHTML`. Das ist eine DOM-XSS-Lücke auf dem Origin, die auch auf demo.logseq.com besteht. Die Desktop-App ruft die Seite nur über `lsp://` auf, im Web wird sie nicht gebraucht.
+  - In `js/main.js` gibt es keine Fremdladungen beim Start mehr. Das Tutorial-Video im Demo-Journal (alle 18 Sprachen) ist jetzt ein einfacher YouTube-Link statt einer Einbettung. Das Beispielbild in der Syntax-Hilfe kommt aus `img/logo.png` statt von `asset.logseq.com`.
 
-  `scripts/mirror.py` überspringt `marketplace.html` und setzt den 404-Patch nach jedem Lauf wieder.
-- Online-Funktionen wie Plugin-Marktplatz, YouTube-Einbettungen und Updates laden weiterhin externe Inhalte.
+  Alle Änderungen stehen in `scripts/patch.py`. `mirror.py` überspringt `marketplace.html` und wendet `patch.py` nach jedem Lauf automatisch an.
+- Die App lädt beim Start nichts von außerhalb des Repos. Externe Inhalte kommen nur über Nutzeraktionen: Einbettungen in eigenen Notizen, Plugins und Marktplatz, Excalidraw-Bibliothek, Login und Sync sowie `:custom-css-url` / `:custom-js-url`.
 
 ## Sicherheit
 
