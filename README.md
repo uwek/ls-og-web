@@ -14,6 +14,24 @@ python3 -m http.server 8765
 
 Danach <http://localhost:8765/> öffnen. Ein Webserver ist nötig, weil `file://` Web Worker und ES-Module blockiert.
 
+## Beispiel-Graph als Vorlage
+
+`graph-example/` ist eine Vorlage für einen neuen Graphen:
+
+| Datei | Inhalt |
+|---|---|
+| `logseq/config.edn` | Einstellungen: Journale an, Whiteboards und Karteikarten aus, Dateinamen im `:triple-lowbar`-Format, Journal-Titel `yyyy-MM-dd`, Standard-Abfragen „Aufgaben aus dem Journal“ (letzte 14 Tage) und „NEXT“ (nächste 7 Tage) |
+| `logseq/custom.css` | Farbschema mit dunkler linker Sidebar (`--my01` … `--my05`), größere und hellere Schrift in der Sidebar |
+| `pages/contents.md` | leere Inhaltsseite für die rechte Sidebar |
+
+So nutzt du die Vorlage:
+
+1. Kopiere den Ordner an einen beliebigen Ort, zum Beispiel `cp -R graph-example ~/Documents/mein-graph`.
+2. Öffne die App in Chrome oder Edge und klicke oben links auf **Demo → Neuen Graphen hinzufügen**. Wähle dann den kopierten Ordner aus.
+3. Den Ordner `journals/` legt Logseq beim ersten Start selbst an.
+
+Arbeite nicht direkt in `graph-example/` im Repo, sonst landen deine Notizen beim nächsten Commit auf GitHub.
+
 ## Neu spiegeln
 
 ```bash

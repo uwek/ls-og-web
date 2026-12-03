@@ -4,7 +4,7 @@
 
 :root {  /* meine Roam-Farben: */
   --my01: #162026; /* sidebar bg */
-  --my04: #648a91; /* sidebar fg */
+  --my04: #a9ccd2; /* sidebar fg (vorher #648a91, gleicher Farbton, heller) */
   --my02: #9cccf0; /* selected text bg */
   --my03: #333;    /* selected text fg */
   --my05: #ffffff; /* body bg */
@@ -41,6 +41,23 @@ body, html {
 
 .left-sidebar-inner {
     --left-sidebar-bg-color: var(--my01) !important;
+}
+
+/* Linke Sidebar: Schrift größer (Standard: 14px, Überschriften 11px) */
+.left-sidebar-inner .item,
+.left-sidebar-inner a {
+  font-size: 16px !important;
+}
+
+/* Überschriften FAVORITEN / NEUSTE: gleiche Größe und Helligkeit wie die Einträge
+   (Standard: 11px, Logseq dimmt das <a> mit opacity 0.5) */
+.left-sidebar-inner .nav-content-item .header a {
+  opacity: 1 !important;
+}
+
+.left-sidebar-inner .nav-content-item .header strong {
+  font-size: 16px !important;
+  color: var(--my04) !important;
 }
 
 ::-moz-selection { /* Code for Firefox */

@@ -38,7 +38,7 @@
 
  ;; Enable tooltip preview on hover.
  ;; Default value: true
- :ui/enable-tooltip? false
+ :ui/enable-tooltip? true
 
  ;; Display brackets [[]] around page references.
  ;; Default value: true
@@ -422,7 +422,7 @@
  :file/name-format :triple-lowbar
  :journal/page-title-format "yyyy-MM-dd"
  :feature/enable-timetracking? false
- :ui/show-brackets? false
+ :ui/show-brackets? true
  :graph/settings {:journal? false
  :builtin-pages? false
  :excluded-pages? false
